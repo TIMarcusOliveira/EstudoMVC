@@ -1,0 +1,15 @@
+{
+  "name": "vinid/composer_test2",
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    }
+  },
+  "authors": [
+    {
+      "name": "Marcus Oliveira",
+      "email": "vinidepulaoliveira@gmail.com"
+    }
+  ],
+  "require": {}
+}
