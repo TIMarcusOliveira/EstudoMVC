@@ -8,10 +8,10 @@ use App\Router\Router;
 
 $router = new Router();
 
-$router->addRoute('GET', 'users', [UserController:: class, 'listarUsers']);
-$router->addRoute('GET', 'games', [GameController:: class, 'listarGames']);
-$router->addRoute('GET', 'users/{id}', [UserController:: class, 'listarUserPorId']);
-$router->addRoute('GET', 'games/{id}', [GameController:: class, 'listarGamePorId']);
+$router->addRoute('GET', 'users', UserController:: class, 'listarUsers');
+$router->addRoute('GET', 'games', GameController:: class, 'listarGames');
+$router->addRoute('GET', 'users/{id}', UserController:: class, 'listarUserPorId');
+$router->addRoute('GET', 'games/{id}', GameController:: class, 'listarGamePorId');
 
 $router->execute(); 
 ?>

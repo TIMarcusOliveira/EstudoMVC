@@ -1,27 +1,31 @@
 <?php
     namespace App\Router;
 
-    
-
     class Router{
 
         private array $rotas = [];
 
         // função de criação de rotas
-        public function addRoute(string $verb, string $route, array $action){
-            
-            $this->rotas[$verb][$route] = $action;
-            
+        public function addRoute(string $verb, string $route, string $controller, string $method){
+            $route = trim($route, "/");
+            $routeExploded = explode("/", trim($route, "/")); 
+
+            $this->rotas[$verb][$route]['controller'] = $controller;
+            $this->rotas[$verb][$route]['method'] = $method;
+            $this->rotas[$verb][$route]['parts'] = $routeExploded;            
         }
 
 
-        private function matchRota(string $rota){
-            foreach($this->rotas[$_SERVER['REQUEST_METHOD']] as $key => $value){
-                // tem a key (da lista de rotas validas) em partes
-                $listaExploded = explode("/", $key);
-                // tem a rota (q o user acessou) em partes
-                $rotaExploded = explode("/", trim($rota, "/"));
+        private function matchRota(string $rota, string $verb){
+            // tem a rota (q o user acessou) em partes
+            $rotaExploded = explode("/", trim($rota, "/"));
+            // tem a key (da lista de rotas validas) em partes
+            foreach($this->rotas[$verb] as $key => $value){
+                
+                // GET = key -> users = value
 
+                $listaExploded = $value['parts'];
+                
                 if(sizeof($listaExploded) == sizeof($rotaExploded)){
                     $match = true;
                     $params = [];
@@ -40,7 +44,8 @@
                     }
                     if($match){
                         return[
-                                "route" => $this->rotas[$_SERVER['REQUEST_METHOD']][$key],
+                                "controller" => $value['controller'],
+                                "method" => $value['method'],
                                 "params" => $params,
                             ];
                     }
@@ -58,8 +63,8 @@
                 die("Método inválido");
             }
 
-            $match = $this->matchRota($rota);
-
+            $match = $this->matchRota($rota, $verb);
+            
             if($match == null){
                 http_response_code(404);
                 die("Rota inválida");
@@ -69,19 +74,16 @@
             // se for explode, as informações todas viram string, 
             // so funcionava pq ele só passa 1 param ate agr
 
-            // ['route'][0]  = controller
-            // ['route'][1]  = method
-
-            $controllerClass = $match['route'][0];
+            $controllerClass = $match['controller'];
             $controller = new $controllerClass();
-            $method = $match['route'][1];
-
+            $method = $match['method'];
+            
             if(empty($params)){
                 $controller->$method();
-
-            } else {                
+            } else {
                 $controller->$method($params);
             }
+            
         }
     }
 
